@@ -23,12 +23,30 @@
   <link rel="preconnect" href="https://cdnjs.cloudflare.com">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css">
-  <link rel="stylesheet" href="styles.css?v=20260714m">
-  <link rel="stylesheet" href="ui-refinement.css?v=20260714n">
-  <link rel="stylesheet" href="dark-mode.css?v=20260714o">
-  <link rel="stylesheet" href="mobile.css?v=20260714c">
+  <link rel="stylesheet" href="styles.css?v=20261202w">
+  <link rel="stylesheet" href="ui-refinement.css?v=20261202ad">
+  <link rel="stylesheet" href="dark-mode.css?v=20261202z">
+  <link rel="stylesheet" href="mobile.css?v=20261202v">
 </head>
 <body>
+  <svg class="logo-filters" width="0" height="0" aria-hidden="true">
+    <defs>
+      <filter id="logo-remove-white" color-interpolation-filters="sRGB">
+        <feColorMatrix in="SourceGraphic" result="matte" type="matrix" values="0 0 0 0 0
+          0 0 0 0 0
+          0 0 0 0 0
+          -6 -6 -6 0 17"/>
+        <feComposite in="SourceGraphic" in2="matte" operator="in"/>
+      </filter>
+      <filter id="logo-remove-gray" color-interpolation-filters="sRGB">
+        <feColorMatrix in="SourceGraphic" result="matte" type="matrix" values="0 0 0 0 0
+          0 0 0 0 0
+          0 0 0 0 0
+          -6 -6 -6 0 13.6"/>
+        <feComposite in="SourceGraphic" in2="matte" operator="in"/>
+      </filter>
+    </defs>
+  </svg>
   <a class="skip-link" href="#portfolioContent">Skip to portfolio</a>
 
   <section class="cinematic" id="cinematic" aria-label="Portfolio intro animation">
@@ -40,12 +58,16 @@
       <div class="room-ceiling"></div>
       <div class="back-wall">
         <div class="wall-label"><span></span><time id="wallClock">Toronto, --:--</time></div>
-        <div class="wall-display jobloop-wall" role="img" aria-label="JobLoop logo displayed on the office wall">
-          <div class="jobloop-wall-mark"><img src="images/jobloop-logo.webp" alt="" decoding="async"><strong>JobLoop</strong></div>
-          <span>Track applications. Prep smarter. Get hired.</span>
+        <div class="wall-signs">
+          <div class="wall-display jobloop-wall">
+            <div class="jobloop-wall-mark"><img src="images/jobloop-logo.webp" alt="" decoding="async"><strong>JobLoop</strong></div>
+            <span>Track applications. Prep smarter. Get hired.</span>
+          </div>
+          <div class="shopify-wall">
+            <img src="images/shopify-logo.svg?v=20261202b" alt="" width="54" height="61" decoding="async">
+            <div><strong>Shopify</strong><span>Software Engineer</span></div>
+          </div>
         </div>
-        <div class="wall-shelf shelf-one"><i></i><i></i><i></i></div>
-        <div class="wall-shelf shelf-two"><i></i><i></i></div>
       </div>
       <div class="side-window"><span></span><span></span><span></span></div>
       <div class="room-floor"></div>
@@ -115,6 +137,7 @@
             <button class="browser-tab" type="button" data-view="recommendations" aria-selected="false"><i class="fa-regular fa-message"></i><span>Feedback</span></button>
             <button class="browser-tab" type="button" data-view="linkedin" aria-selected="false"><i class="fa-brands fa-linkedin"></i><span>LinkedIn</span></button>
             <button class="browser-tab" type="button" data-view="contact" aria-selected="false"><i class="fa-regular fa-paper-plane"></i><span>Contact</span></button>
+            <span class="tab-indicator" id="tabIndicator" aria-hidden="true"></span>
           </nav>
           <button class="icon-button replay-button" id="replayIntro" type="button" title="Replay intro" aria-label="Replay intro"><i class="fa-solid fa-rotate-left"></i></button>
         </div>
@@ -129,10 +152,10 @@
           <a class="icon-button" href="https://github.com/dnagpal2" target="_blank" rel="noopener noreferrer" title="GitHub" aria-label="Open GitHub"><i class="fa-brands fa-github"></i></a>
           <button class="profile-chip" type="button" data-view-link="contact" aria-label="Open contact page"><img src="images/profile-devraj.webp" alt="" decoding="async"><span>DN</span></button>
         </div>
+        <div class="toolbar-reading-progress" aria-hidden="true"></div>
       </header>
 
       <div class="browser-page" id="portfolioContent" tabindex="-1">
-        <div class="page-loading" id="pageLoading" aria-hidden="true"><span></span></div>
         <div class="page-view" id="pageView" aria-live="polite"></div>
       </div>
 
@@ -146,6 +169,6 @@
   <noscript>
     <div class="noscript">This portfolio needs JavaScript to run its browser-style navigation.</div>
   </noscript>
-  <script src="app.js?v=20260714o"></script>
+  <script src="app.js?v=20261202ae"></script>
 </body>
 </html>

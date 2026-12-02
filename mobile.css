@@ -3,32 +3,32 @@
 
 @keyframes personWalkPhone {
   from { transform: translateX(-32vw) scale(.78); }
-  to { transform: translateX(43vw) scale(.78); }
+  to { transform: translateX(var(--seat-x)) scale(.78); }
 }
 
 @keyframes personSitPhone {
-  from { transform: translateX(43vw) scale(.78); }
-  to { transform: translateX(43.5vw) translateY(60px) rotate(-7deg) scale(.78); }
+  from { transform: translateX(var(--seat-x)) scale(.78); }
+  to { transform: translateX(var(--seat-x)) translateY(60px) rotate(-7deg) scale(.78); }
 }
 
 @keyframes personWalkSmallPhone {
   from { transform: translateX(-40vw) scale(.66); }
-  to { transform: translateX(38vw) scale(.66); }
+  to { transform: translateX(var(--seat-x)) scale(.66); }
 }
 
 @keyframes personSitSmallPhone {
-  from { transform: translateX(38vw) scale(.66); }
-  to { transform: translateX(39vw) translateY(50px) rotate(-7deg) scale(.66); }
+  from { transform: translateX(var(--seat-x)) scale(.66); }
+  to { transform: translateX(var(--seat-x)) translateY(50px) rotate(-7deg) scale(.66); }
 }
 
 @keyframes personWalkLandscapePhone {
   from { transform: translateX(-22vw) scale(.58); }
-  to { transform: translateX(46vw) scale(.58); }
+  to { transform: translateX(var(--seat-x)) scale(.58); }
 }
 
 @keyframes personSitLandscapePhone {
-  from { transform: translateX(46vw) scale(.58); }
-  to { transform: translateX(46.5vw) translateY(38px) rotate(-7deg) scale(.58); }
+  from { transform: translateX(var(--seat-x)) scale(.58); }
+  to { transform: translateX(var(--seat-x)) translateY(38px) rotate(-7deg) scale(.58); }
 }
 
 @media (max-width: 820px) {
@@ -53,6 +53,8 @@
   }
 
   .room-scene {
+    --desk-left: 25vw;
+    --desk-scale: .72;
     transform-origin: 56% 58%;
   }
 
@@ -66,10 +68,13 @@
     font-size: 9px;
   }
 
+  .wall-signs {
+    inset: 5svh 36px auto 18px;
+    grid-template-columns: minmax(0, 1fr) minmax(116px, 21%);
+    gap: 12px;
+  }
+
   .wall-display.jobloop-wall {
-    top: 5svh;
-    left: 18px;
-    width: calc(100% - 54px);
     height: 36svh;
     min-height: 210px;
     border-width: 6px;
@@ -110,14 +115,12 @@
   }
 
   .desk {
-    left: 25%;
     bottom: 10svh;
-    transform: scale(.72);
+    transform: scale(var(--desk-scale));
     transform-origin: bottom left;
   }
 
   .office-chair {
-    left: 48%;
     bottom: 6svh;
     transform: translateX(-50%) scale(.88);
     transform-origin: bottom center;
@@ -341,11 +344,37 @@
 }
 
 @media (max-width: 560px) {
+  .room-scene {
+    --desk-left: 8vw;
+    --desk-scale: .58;
+  }
+
+  .wall-signs {
+    inset: 6svh 30px auto 18px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
   .wall-display.jobloop-wall {
-    top: 6svh;
-    width: calc(100% - 48px);
-    height: 32svh;
-    min-height: 184px;
+    height: 27svh;
+    min-height: 142px;
+  }
+
+  .shopify-wall {
+    justify-self: end;
+    flex-direction: row;
+    gap: 8px;
+    padding: 11px 15px;
+    text-align: left;
+  }
+
+  .shopify-wall img {
+    width: 28px;
+    height: 32px;
+  }
+
+  .shopify-wall strong {
+    font-size: 16px;
   }
 
   .jobloop-wall-mark img {
@@ -358,13 +387,10 @@
   }
 
   .desk {
-    left: 8%;
     bottom: 8svh;
-    transform: scale(.58);
   }
 
   .office-chair {
-    left: 48%;
     bottom: 4svh;
     transform: translateX(-50%) scale(.74);
   }
@@ -545,6 +571,11 @@
 
   .profile-board h2 {
     font-size: 30px;
+  }
+
+  .shopify-role {
+    gap: 10px;
+    padding: 12px;
   }
 
   .about-proof article {
@@ -864,10 +895,8 @@
 }
 
 @media (max-width: 390px) {
-  .wall-display.jobloop-wall {
-    left: 14px;
-    width: calc(100% - 40px);
-    min-height: 170px;
+  .wall-signs {
+    inset-inline: 14px 26px;
   }
 
   .jobloop-wall-mark strong {
@@ -1093,6 +1122,11 @@
 }
 
 @media (orientation: landscape) and (max-height: 560px) and (max-width: 950px) {
+  .room-scene {
+    --desk-left: 45vw;
+    --desk-scale: .55;
+  }
+
   .browser-window {
     inset: 0;
     border: 0;
@@ -1160,12 +1194,31 @@
     top: 2svh;
   }
 
+  .wall-signs {
+    inset: 5svh 13vw auto 5vw;
+    grid-template-columns: minmax(0, 1fr) minmax(105px, 22%);
+  }
+
   .wall-display.jobloop-wall {
-    top: 5svh;
-    left: 5vw;
-    width: 60vw;
     height: 52svh;
     min-height: 0;
+  }
+
+  .shopify-wall {
+    justify-self: stretch;
+    flex-direction: column;
+    gap: 7px;
+    padding: 14px 10px;
+    text-align: center;
+  }
+
+  .shopify-wall img {
+    width: 32px;
+    height: 36px;
+  }
+
+  .shopify-wall strong {
+    font-size: 17px;
   }
 
   .jobloop-wall-mark img {
@@ -1178,13 +1231,12 @@
   }
 
   .desk {
-    left: 45%;
     bottom: 4svh;
-    transform: scale(.55);
+    transform: scale(var(--desk-scale));
+    transform-origin: bottom left;
   }
 
   .office-chair {
-    left: 57%;
     bottom: 1svh;
     transform: translateX(-50%) scale(.62);
   }

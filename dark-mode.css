@@ -78,9 +78,10 @@
   color: #bdc9c5;
 }
 
-:root[data-theme="dark"] .wall-shelf {
-  background: #56645f;
-  box-shadow: 0 8px 12px rgba(0, 0, 0, .36);
+:root[data-theme="dark"] .shopify-wall {
+  color: #e6f3dc;
+  background: #263921;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, .28);
 }
 
 :root[data-theme="dark"] .side-window {
@@ -279,6 +280,12 @@
   border-color: #405775;
 }
 
+:root[data-theme="dark"] .shopify-role {
+  border-color: #566c46;
+  color: #e6f3dc;
+  background: #263921;
+}
+
 :root[data-theme="dark"] .board-link {
   color: #9dbaff;
 }
@@ -324,10 +331,8 @@
   background: rgba(128, 169, 255, .06);
 }
 
-:root[data-theme="dark"] .career-nav-item img,
-:root[data-theme="dark"] .spotlight-company img {
-  border-color: #46524e;
-  background: #f7f8f8;
+:root[data-theme="dark"] img[src$="/sadservers.png"] {
+  filter: url("#logo-remove-white") invert(1);
 }
 
 :root[data-theme="dark"] .spotlight-number {
@@ -547,7 +552,7 @@
 }
 
 :root[data-theme="dark"] .contact-links,
-:root[data-theme="dark"] .contact-option {
+:root[data-theme="dark"] .contact-option-row {
   border-color: #405775;
 }
 
