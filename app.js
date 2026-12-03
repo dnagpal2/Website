@@ -94,8 +94,21 @@ const state = {
 };
 const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
 const cinematic = document.getElementById('cinematic');
-const roomScene = document.getElementById('roomScene');
-const povScene = document.getElementById('povScene');
+const introLaptop = document.getElementById('introLaptop');
+const introEditor = document.getElementById('introEditor');
+const introSource = document.getElementById('introSource');
+const introCode = document.getElementById('introCode');
+const introFileStatus = document.getElementById('introFileStatus');
+const introCodexRequest = document.getElementById('introCodexRequest');
+const introCodexPrompt = document.getElementById('introCodexPrompt');
+const introPromptText = introCodexPrompt.textContent.trim();
+const introCodexProgress = document.getElementById('introCodexProgress');
+const introCodexResult = document.getElementById('introCodexResult');
+const introCodexDiff = document.getElementById('introCodexDiff');
+const introKeys = document.getElementById('introKeys');
+const introOutput = document.getElementById('introOutput');
+const introRun = document.getElementById('runPortfolio');
+const introRunLabel = document.getElementById('introRunLabel');
 const portfolioApp = document.getElementById('portfolioApp');
 const portfolioContent = document.getElementById('portfolioContent');
 const browserTabs = document.getElementById('browserTabs');
@@ -103,15 +116,16 @@ const tabIndicator = document.getElementById('tabIndicator');
 const pageView = document.getElementById('pageView');
 const themeToggle = document.getElementById('themeToggle');
 const themeIcon = document.getElementById('themeIcon');
-const timers = [];
-let passwordTimer;
+const introTimers = new Set();
 let progressFrame = 0;
 let revealObserver;
 
 const schedule = (callback, delay) => {
-  const timer = window.setTimeout(callback, delay);
-  timers.push(timer);
-  return timer;
+  const timer = window.setTimeout(() => {
+    introTimers.delete(timer);
+    callback();
+  }, delay);
+  introTimers.add(timer);
 };
 
 function getSavedTheme() {
@@ -142,34 +156,190 @@ function applyTheme(theme, persist = false) {
   }
 }
 
-function clearIntroTimers() {
-  while (timers.length) window.clearTimeout(timers.pop());
-  window.clearInterval(passwordTimer);
+const introProjectLines = [
+  '// src/portfolio.ts',
+  'const projects = [',
+  '  {',
+  '    name: "JobLoop",',
+  '    role: "Founder & engineer",',
+  '    url: "https://www.jobloop.ca/",',
+  '    launched: "January 2026",',
+  '  },',
+  '] as const;',
+  ''
+];
+const introRoleLines = [
+  'const currentRole = {',
+  '  company: ' + JSON.stringify(shopify.company) + ',',
+  '  role: ' + JSON.stringify(shopify.role) + ',',
+  '  dates: ' + JSON.stringify(shopify.period) + ',',
+  '};',
+];
+const introClosingLines = [
+  '',
+  'const education = {',
+  '  university: "University of Waterloo",',
+  '  degree: "MEng",',
+  '  field: "Electrical and Computer Engineering",',
+  '};',
+  '',
+  'const location = "Toronto, Canada";',
+  'export { projects, currentRole, education, location };'
+];
+
+function fillIntroKeyboard() {
+  for (const letters of ['1234567890', 'QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM', ['Ctrl', 'Alt', '', 'Alt', 'Ctrl']]) {
+    const row = document.createElement('div');
+    row.className = 'intro-key-row';
+    for (const letter of letters) {
+      const key = document.createElement('span');
+      key.textContent = letter;
+      if (!letter) key.className = 'intro-spacebar';
+      row.append(key);
+    }
+    introKeys.append(row);
+  }
 }
 
-function typePassword() {
-  const dots = document.getElementById('passwordDots');
-  const loginScreen = document.querySelector('.login-screen');
-  const loginMessage = document.getElementById('loginMessage');
-  dots.textContent = '';
-  povScene.classList.add('is-typing');
-  let count = 0;
-  passwordTimer = window.setInterval(() => {
-    count += 1;
-    dots.textContent += '•';
-    if (count === 9) {
-      window.clearInterval(passwordTimer);
-      schedule(() => {
-        povScene.classList.remove('is-typing');
-        loginScreen.classList.add('is-unlocked');
-        loginMessage.textContent = 'Welcome back';
-      }, 220);
+function clearIntroTimers() {
+  for (const timer of introTimers) window.clearTimeout(timer);
+  introTimers.clear();
+}
+
+function introWasSeen() {
+  try {
+    return window.sessionStorage.getItem('portfolio-ide-intro-seen') === '1';
+  } catch {
+    return false;
+  }
+}
+
+function setIntroStage(stage) {
+  cinematic.dataset.stage = stage;
+  const editorVisible = stage === 'editor' || stage === 'deploying';
+  introEditor.inert = !editorVisible;
+  introEditor.setAttribute('aria-hidden', String(!editorVisible));
+  introLaptop.setAttribute('aria-hidden', String(stage !== 'laptop'));
+}
+
+function paintIntroLine(line, text) {
+  if (text.startsWith('//')) {
+    line.textContent = text;
+    line.classList.add('intro-comment');
+    return;
+  }
+  const tokens = text.split(/("(?:[^"\\]|\\.)*(?:"|$)|\b(?:const|as|export)\b|\b\w+(?=:))/g);
+  line.replaceChildren();
+  for (let index = 0; index < tokens.length; index += 1) {
+    const token = tokens[index];
+    if (index % 2 === 0) {
+      line.append(token);
+    } else {
+      const span = document.createElement('span');
+      span.className = token.startsWith('"') ? 'intro-string'
+        : /^(const|as|export)$/.test(token) ? 'intro-keyword' : 'intro-property';
+      span.textContent = token;
+      line.append(span);
     }
-  }, 125);
+  }
+}
+
+function appendIntroLine(text) {
+  const line = document.createElement('li');
+  const code = document.createElement('code');
+  line.append(code);
+  introCode.append(line);
+  paintIntroLine(code, text);
+  return code;
+}
+
+function fillIntroCode(animateRole = false) {
+  introCode.replaceChildren();
+  introProjectLines.forEach(appendIntroLine);
+  const roleRows = introRoleLines.map((line) => appendIntroLine(animateRole ? '' : line));
+  introClosingLines.forEach(appendIntroLine);
+  return roleRows;
+}
+
+function showIntroCodexDiff() {
+  introCodexPrompt.textContent = introPromptText;
+  introCodexRequest.dataset.compose = 'sent';
+  introCodexProgress.hidden = true;
+  if (!introCodexResult.hidden) return;
+  introCodexDiff.replaceChildren();
+  for (const text of introRoleLines.slice(1, -1)) {
+    const row = document.createElement('li');
+    const marker = document.createElement('span');
+    const code = document.createElement('code');
+    marker.textContent = '+';
+    marker.setAttribute('aria-hidden', 'true');
+    paintIntroLine(code, text.trimStart());
+    row.append(marker, code);
+    introCodexDiff.append(row);
+  }
+  introCodexResult.hidden = false;
+}
+
+function typeIntroPrompt(roleRows) {
+  let count = 0;
+  function step() {
+    count += 4;
+    introCodexPrompt.textContent = introPromptText.slice(0, count);
+    if (count < introPromptText.length) {
+      schedule(step, 34);
+      return;
+    }
+    schedule(() => {
+      introCodexRequest.dataset.compose = 'sending';
+      schedule(() => {
+        introCodexRequest.dataset.compose = 'sent';
+        introCodexProgress.hidden = false;
+        introFileStatus.textContent = 'Updating portfolio.ts';
+        typeIntroCode(roleRows);
+      }, 300);
+    }, 220);
+  }
+  schedule(step, 270);
+}
+
+function typeIntroCode(roleRows) {
+  let row = 0;
+  let column = 0;
+  let line = roleRows[0];
+  const showCursor = () => {
+    line.classList.add('is-typing');
+    line.parentElement.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+  };
+  function step() {
+    const text = introRoleLines[row];
+    column += 3;
+    paintIntroLine(line, text.slice(0, column));
+    if (column >= text.length) {
+      line.classList.remove('is-typing');
+      row += 1;
+      column = 0;
+      if (row >= introRoleLines.length) {
+        showIntroCodexDiff();
+        introFileStatus.textContent = 'Ready to build';
+        schedule(deployIntro, 1350);
+        return;
+      }
+      line = roleRows[row];
+      showCursor();
+    }
+    schedule(step, column ? 39 : 140);
+  }
+  showCursor();
+  schedule(step, 360);
 }
 
 function finishIntro(focusContent = false) {
   clearIntroTimers();
+  introCodexProgress.hidden = true;
+  const wasOpen = !cinematic.inert;
+  introEditor.inert = true;
+  introEditor.setAttribute('aria-hidden', 'true');
+  introLaptop.setAttribute('aria-hidden', 'true');
   cinematic.classList.add('is-finished');
   portfolioApp.classList.add('is-visible');
   cinematic.inert = true;
@@ -177,41 +347,109 @@ function finishIntro(focusContent = false) {
   portfolioApp.setAttribute('aria-hidden', 'false');
   cinematic.setAttribute('aria-hidden', 'true');
   document.body.classList.add('portfolio-ready');
+  if (wasOpen) {
+    try {
+      window.sessionStorage.setItem('portfolio-ide-intro-seen', '1');
+    } catch {
+      // The intro still works when storage is unavailable.
+    }
+  }
   if (focusContent) portfolioContent.focus({ preventScroll: true });
 }
 
-function runIntro() {
+function runIntro(focusSkip = false) {
+  if (motionPreference.matches) return;
   clearIntroTimers();
+  if (!introKeys.childElementCount) fillIntroKeyboard();
   document.body.classList.remove('skip-intro-transition');
   cinematic.classList.remove('is-finished');
   portfolioApp.classList.remove('is-visible');
-  roomScene.classList.remove('is-running', 'is-sitting', 'is-pov');
-  void roomScene.offsetWidth;
-  roomScene.classList.add('is-running');
-  povScene.classList.remove('is-visible', 'is-typing');
-  document.querySelector('.login-screen').classList.remove('is-unlocked');
-  document.getElementById('passwordDots').textContent = '';
-  document.getElementById('loginMessage').textContent = 'Enter password';
-  cinematic.removeAttribute('aria-hidden');
+  cinematic.setAttribute('aria-hidden', 'false');
   portfolioApp.setAttribute('aria-hidden', 'true');
   cinematic.inert = false;
   portfolioApp.inert = true;
 
-  if (motionPreference.matches) {
-    finishIntro(true);
-    return;
-  }
-  document.getElementById('skipIntro').focus({ preventScroll: true });
+  const dots = document.getElementById('passwordDots');
+  dots.textContent = '';
+  introRun.disabled = false;
+  introRunLabel.textContent = 'Run portfolio';
+  introFileStatus.textContent = 'Preparing request';
+  introCodexRequest.dataset.compose = 'draft';
+  introCodexPrompt.textContent = '';
+  introCodexProgress.hidden = true;
+  introCodexResult.hidden = true;
+  introOutput.replaceChildren();
+  const terminalPrompt = document.createElement('p');
+  terminalPrompt.textContent = '$';
+  introOutput.append(terminalPrompt);
+  const roleRows = fillIntroCode(true);
+  introSource.scrollTop = 0;
+  setIntroStage('laptop');
+  if (focusSkip) document.getElementById('skipIntro').focus({ preventScroll: true });
 
+  const keys = introKeys.querySelectorAll('.intro-key-row span');
+  keys.forEach((key) => key.classList.remove('is-pressed'));
+  [16, 21, 34, 19, 29, 24].forEach((index, count) => {
+    schedule(() => {
+      dots.textContent = '\u2022'.repeat(count + 1);
+      keys[index]?.classList.add('is-pressed');
+      schedule(() => keys[index]?.classList.remove('is-pressed'), 125);
+    }, 670 + count * 205);
+  });
+  schedule(() => setIntroStage('unlock'), 1980);
   schedule(() => {
-    roomScene.classList.add('is-sitting');
-  }, 2600);
+    setIntroStage('editor');
+    typeIntroPrompt(roleRows);
+  }, 2400);
+}
+
+function deployIntro() {
+  if (cinematic.dataset.stage !== 'editor') return;
+  clearIntroTimers();
+  fillIntroCode();
+  showIntroCodexDiff();
+  setIntroStage('deploying');
+  introRun.disabled = true;
+  introRunLabel.textContent = 'Building...';
+  introFileStatus.textContent = 'Building';
+  introOutput.firstElementChild.textContent = '$ npm run build';
+  if (document.activeElement === introRun) document.getElementById('skipIntro').focus({ preventScroll: true });
+
+  const messages = ['Committed to main', 'Build succeeded', 'Deployment complete'];
+  messages.forEach((message, index) => {
+    schedule(() => {
+      const entry = document.createElement('p');
+      entry.className = 'intro-output-step';
+      entry.textContent = message;
+      introOutput.append(entry);
+      introOutput.scrollTop = introOutput.scrollHeight;
+    }, index * 650);
+  });
   schedule(() => {
-    roomScene.classList.add('is-pov');
-    povScene.classList.add('is-visible');
-  }, 4050);
-  schedule(typePassword, 5000);
-  schedule(() => finishIntro(), 7350);
+    const entry = document.createElement('p');
+    const status = document.createElement('span');
+    const link = document.createElement('a');
+    entry.className = 'intro-output-link';
+    status.textContent = 'Deployed: ';
+    link.href = 'https://dnagpal2.github.io/Website/';
+    link.textContent = link.href;
+    link.addEventListener('click', (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      finishIntro(true);
+    });
+    entry.append(status, link);
+    introOutput.append(entry);
+    introOutput.scrollTop = introOutput.scrollHeight;
+    introFileStatus.textContent = 'Build complete';
+
+    schedule(() => {
+      status.textContent = 'Opening: ';
+      link.classList.add('is-opening');
+      introFileStatus.textContent = 'Opening portfolio';
+      schedule(() => finishIntro(true), 340);
+    }, 780);
+  }, 1690);
 }
 
 function aboutView() {
@@ -747,7 +985,11 @@ document.getElementById('browserForward').addEventListener('click', () => {
 });
 document.getElementById('browserReload').addEventListener('click', () => renderView(state.current));
 document.getElementById('skipIntro').addEventListener('click', () => finishIntro(true));
-document.getElementById('replayIntro').addEventListener('click', runIntro);
+document.getElementById('replayIntro').addEventListener('click', () => runIntro(true));
+introRun.addEventListener('click', deployIntro);
+motionPreference.addEventListener?.('change', (event) => {
+  if (event.matches && !cinematic.inert) finishIntro(true);
+});
 themeToggle.addEventListener('click', () => {
   const nextTheme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
   applyTheme(nextTheme, true);
@@ -757,6 +999,7 @@ document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape' && !cinematic.classList.contains('is-finished')) finishIntro(true);
   if ((event.ctrlKey || event.metaKey) && /^[1-7]$/.test(event.key)) {
     event.preventDefault();
+    if (!cinematic.inert) finishIntro();
     navigate(views[Number(event.key) - 1]);
   }
 });
@@ -772,8 +1015,6 @@ function updateClock() {
   document.getElementById('localClock').textContent = time;
   document.getElementById('loginClock').textContent = time;
   document.getElementById('loginClock').dateTime = now.toISOString();
-  document.getElementById('wallClock').textContent = `Toronto, ${time}`;
-  document.getElementById('wallClock').dateTime = now.toISOString();
 }
 
 const requestedView = location.hash.slice(1);
@@ -785,5 +1026,9 @@ state.history = [initialView];
 renderView(initialView, false);
 updateClock();
 window.setInterval(updateClock, 1000);
-document.body.classList.add('skip-intro-transition');
-finishIntro();
+if (hasDirectLink || motionPreference.matches || introWasSeen()) {
+  document.body.classList.add('skip-intro-transition');
+  finishIntro();
+} else {
+  runIntro();
+}

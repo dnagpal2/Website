@@ -28,6 +28,7 @@
   <link rel="stylesheet" href="dark-mode.css?v=20261202z">
   <link rel="stylesheet" href="mobile.css?v=20261202v">
   <link rel="stylesheet" href="portfolio-redesign.css?v=20261203l">
+  <link rel="stylesheet" href="intro.css?v=20261203j">
 </head>
 <body>
   <svg class="logo-filters" width="0" height="0" aria-hidden="true">
@@ -50,77 +51,84 @@
   </svg>
   <a class="skip-link" href="#portfolioContent">Skip to portfolio</a>
 
-  <section class="cinematic" id="cinematic" aria-label="Portfolio intro animation">
+  <section class="cinematic ide-intro is-finished" id="cinematic" inert aria-hidden="true" aria-label="Portfolio intro">
     <button class="cinematic-skip" id="skipIntro" type="button">
       Skip intro <i class="fa-solid fa-forward" aria-hidden="true"></i>
     </button>
 
-    <div class="room-scene" id="roomScene" aria-hidden="true">
-      <div class="room-ceiling"></div>
-      <div class="back-wall">
-        <div class="wall-label"><span></span><time id="wallClock">Toronto, --:--</time></div>
-        <div class="wall-signs">
-          <div class="wall-display jobloop-wall">
-            <div class="jobloop-wall-mark"><img src="images/jobloop-logo.webp" alt="" decoding="async"><strong>JobLoop</strong></div>
-            <span>Track applications. Prep smarter. Get hired.</span>
-          </div>
-          <div class="shopify-wall">
-            <img src="images/shopify-logo.svg?v=20261202b" alt="" width="54" height="61" decoding="async">
-            <div><strong>Shopify</strong><span>Software Engineer</span></div>
+    <div class="intro-laptop-scene" id="introLaptop">
+      <div class="intro-laptop">
+        <div class="intro-lid">
+          <div class="intro-lock">
+            <span class="intro-wallpaper-mark" aria-hidden="true"></span>
+            <time id="loginClock">--:--</time>
+            <img src="images/profile-devraj.webp" alt="" width="64" height="64" decoding="async">
+            <strong>Devraj Nagpal</strong>
+            <div class="intro-password" aria-hidden="true">
+              <span id="passwordDots"></span><i class="fa-solid fa-arrow-right"></i>
+            </div>
           </div>
         </div>
-      </div>
-      <div class="side-window"><span></span><span></span><span></span></div>
-      <div class="room-floor"></div>
-      <div class="desk-shadow"></div>
-      <div class="office-chair"><span class="chair-back"></span><span class="chair-seat"></span><span class="chair-stem"></span><span class="chair-base"></span></div>
-      <div class="desk">
-        <span class="desk-top"></span>
-        <span class="desk-leg left"></span>
-        <span class="desk-leg right"></span>
-        <span class="desk-lamp"><i></i></span>
-        <span class="desk-mug"></span>
-        <div class="room-laptop"><span class="room-screen"><i class="fa-solid fa-lock"></i></span><span class="room-base"></span></div>
-      </div>
-      <div class="character" id="character">
-        <span class="character-head"></span>
-        <span class="character-body"></span>
-        <span class="character-arm arm-left"></span>
-        <span class="character-arm arm-right"></span>
-        <span class="character-leg leg-left"></span>
-        <span class="character-leg leg-right"></span>
+        <div class="intro-keyboard" aria-hidden="true">
+          <div class="intro-keyset" id="introKeys"></div>
+          <span class="intro-trackpad"></span>
+        </div>
       </div>
     </div>
 
-    <div class="pov-scene" id="povScene" aria-hidden="true">
-      <div class="pov-wall"></div>
-      <div class="pov-desk"></div>
-      <div class="pov-laptop">
-        <div class="pov-lid">
-          <div class="login-screen">
-            <time class="login-time" id="loginClock">--:--</time>
-            <div class="login-user">
-              <img src="images/profile-devraj.webp" alt="" decoding="async">
-              <div>
-                <strong>Devraj Nagpal</strong>
-                <span>Software Engineer</span>
-              </div>
-            </div>
-            <div class="password-field" aria-label="Password being entered">
-              <span id="passwordDots"></span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-            </div>
-            <p class="login-message" id="loginMessage">Enter password</p>
+    <div class="intro-editor" id="introEditor" inert aria-hidden="true">
+      <header class="intro-editor-bar">
+        <span class="intro-workspace"><i class="fa-solid fa-code" aria-hidden="true"></i> Portfolio</span>
+        <button class="intro-run" id="runPortfolio" type="button">
+          <i class="fa-solid fa-play" aria-hidden="true"></i><span id="introRunLabel">Run portfolio</span>
+        </button>
+      </header>
+      <aside class="intro-explorer" aria-label="Project files">
+        <span>Explorer</span>
+        <strong>Portfolio</strong>
+        <div class="intro-folder">
+          <span class="intro-folder-label"><i class="fa-regular fa-folder-open" aria-hidden="true"></i> src</span>
+          <span class="intro-file is-current" aria-current="true"><i aria-hidden="true">TS</i> portfolio.ts</span>
+          <span class="intro-file"><i aria-hidden="true">TS</i> sections.ts</span>
+          <span class="intro-file"><i aria-hidden="true">#</i> theme.css</span>
+        </div>
+        <div class="intro-folder">
+          <span class="intro-folder-label"><i class="fa-regular fa-folder-open" aria-hidden="true"></i> public</span>
+          <span class="intro-file"><i aria-hidden="true">&lt;&gt;</i> index.html</span>
+        </div>
+        <span class="intro-file"><i aria-hidden="true">{ }</i> package.json</span>
+        <span class="intro-file"><i aria-hidden="true">M</i> README.md</span>
+      </aside>
+      <div class="intro-file-tab">
+        <span class="intro-active-file"><i aria-hidden="true">TS</i><span>portfolio.ts</span></span>
+        <span class="intro-file-status" id="introFileStatus"></span>
+      </div>
+      <div class="intro-source" id="introSource" tabindex="0" role="region" aria-label="Project source code">
+        <ol id="introCode"></ol>
+      </div>
+      <aside class="intro-codex" aria-labelledby="introCodexTitle">
+        <header>
+          <img src="images/codex.svg" width="22" height="22" alt="">
+          <h2 id="introCodexTitle">Codex</h2>
+        </header>
+        <div class="intro-codex-body">
+          <div class="intro-codex-request" id="introCodexRequest">
+            <p class="intro-codex-prompt" id="introCodexPrompt">Add my Shopify role starting January 2027. Keep JobLoop above it.</p>
+            <kbd class="intro-codex-enter" aria-hidden="true">Enter <span>&#8629;</span></kbd>
+          </div>
+          <p class="intro-codex-progress" id="introCodexProgress" role="status" hidden>
+            Implementing<span class="intro-codex-wave" aria-hidden="true"><span>.</span><span>.</span><span>.</span></span>
+          </p>
+          <div class="intro-codex-result" id="introCodexResult" hidden>
+            <p class="intro-codex-status"><i class="fa-solid fa-check" aria-hidden="true"></i> <span>portfolio.ts updated</span></p>
+            <ul class="intro-codex-diff" id="introCodexDiff" role="list" aria-label="Added lines"></ul>
           </div>
         </div>
-        <div class="pov-keyboard" aria-hidden="true">
-          <div class="key-row"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-          <div class="key-row"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-          <div class="key-row"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-          <div class="key-row final"><i></i><i></i><i></i><i></i><i></i></div>
-        </div>
-      </div>
-      <span class="pov-arm pov-left"></span>
-      <span class="pov-arm pov-right"></span>
+      </aside>
+      <section class="intro-terminal" aria-label="Simulated deployment">
+        <header>Terminal <span>Preview</span></header>
+        <div class="intro-output" id="introOutput" role="log"></div>
+      </section>
     </div>
   </section>
 
@@ -170,6 +178,6 @@
   <noscript>
     <div class="noscript">This portfolio needs JavaScript to run its browser-style navigation.</div>
   </noscript>
-  <script src="app.js?v=20261203k"></script>
+  <script src="app.js?v=20261203v"></script>
 </body>
 </html>
