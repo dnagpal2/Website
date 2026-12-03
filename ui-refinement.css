@@ -653,14 +653,15 @@ img[src$="/rapydLinx.png"] {
   object-fit: contain;
 }
 
-@keyframes shopify-logo-spin {
+@keyframes company-logo-spin {
   from { transform: perspective(240px) rotateY(0); }
   to { transform: perspective(240px) rotateY(360deg); }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .shopify-role img {
-    animation: shopify-logo-spin 5s linear infinite;
+  .shopify-role img,
+  .career-detail .spotlight-company img {
+    animation: company-logo-spin 5s linear infinite;
   }
 }
 
