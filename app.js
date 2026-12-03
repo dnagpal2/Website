@@ -446,6 +446,7 @@ function deployIntro() {
     schedule(() => {
       status.textContent = 'Opening: ';
       link.classList.add('is-opening');
+      introOutput.scrollTop = introOutput.scrollHeight;
       introFileStatus.textContent = 'Opening portfolio';
       schedule(() => finishIntro(true), 340);
     }, 780);
