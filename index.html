@@ -16,6 +16,18 @@
       if (localStorage.getItem('portfolio-theme') === 'dark') document.documentElement.dataset.theme = 'dark';
     } catch {}
   </script>
+  <script>
+    (() => {
+      if (!/^https?:$/.test(location.protocol) || location.hash ||
+          matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData) return;
+      try {
+        if (sessionStorage.getItem('portfolio-ide-intro-seen') === '1') return;
+      } catch {}
+      window.preparePortfolioIntro = import('./intro-scene.mjs?v=pov9')
+        .then(({ prepareIntroScene }) => prepareIntroScene())
+        .catch(() => null);
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" href="images/jobloop-logo.webp" as="image" type="image/webp">
@@ -28,7 +40,7 @@
   <link rel="stylesheet" href="dark-mode.css?v=20261202z">
   <link rel="stylesheet" href="mobile.css?v=20261202v">
   <link rel="stylesheet" href="portfolio-redesign.css?v=20261203l">
-  <link rel="stylesheet" href="intro.css?v=20261203k">
+  <link rel="stylesheet" href="intro.css?v=pov3">
 </head>
 <body>
   <svg class="logo-filters" width="0" height="0" aria-hidden="true">
@@ -56,25 +68,12 @@
       Skip intro <i class="fa-solid fa-forward" aria-hidden="true"></i>
     </button>
 
-    <div class="intro-laptop-scene" id="introLaptop">
-      <div class="intro-laptop">
-        <div class="intro-lid">
-          <div class="intro-lock">
-            <span class="intro-wallpaper-mark" aria-hidden="true"></span>
-            <time id="loginClock">--:--</time>
-            <img src="images/profile-devraj.webp" alt="" width="64" height="64" decoding="async">
-            <strong>Devraj Nagpal</strong>
-            <div class="intro-password" aria-hidden="true">
-              <span id="passwordDots"></span><i class="fa-solid fa-arrow-right"></i>
-            </div>
-          </div>
-        </div>
-        <div class="intro-keyboard" aria-hidden="true">
-          <div class="intro-keyset" id="introKeys"></div>
-          <span class="intro-trackpad"></span>
-        </div>
-      </div>
-    </div>
+    <picture class="intro-doorway" id="introLaptop" aria-hidden="true">
+      <source media="(max-aspect-ratio: 1/1)" sizes="max(100vw, 46.21vh)" srcset="images/intro-doorway-phone.webp?v=7 390w, images/intro-doorway-phone-hd.webp?v=7 1170w">
+      <img src="images/intro-doorway.webp?v=7" sizes="max(100vw, 177.78vh)" srcset="images/intro-doorway.webp?v=7 1280w, images/intro-doorway-hd.webp?v=7 2560w" alt="" fetchpriority="high" width="1280" height="720">
+    </picture>
+
+    <div class="intro-scene" id="introScene" aria-hidden="true"></div>
 
     <div class="intro-editor" id="introEditor" inert aria-hidden="true">
       <header class="intro-editor-bar">
@@ -178,6 +177,6 @@
   <noscript>
     <div class="noscript">This portfolio needs JavaScript to run its browser-style navigation.</div>
   </noscript>
-  <script src="app.js?v=20261203w"></script>
+  <script src="app.js?v=pov9"></script>
 </body>
 </html>

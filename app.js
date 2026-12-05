@@ -95,6 +95,7 @@ const state = {
 const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
 const cinematic = document.getElementById('cinematic');
 const introLaptop = document.getElementById('introLaptop');
+const introSceneHost = document.getElementById('introScene');
 const introEditor = document.getElementById('introEditor');
 const introSource = document.getElementById('introSource');
 const introCode = document.getElementById('introCode');
@@ -105,7 +106,6 @@ const introPromptText = introCodexPrompt.textContent.trim();
 const introCodexProgress = document.getElementById('introCodexProgress');
 const introCodexResult = document.getElementById('introCodexResult');
 const introCodexDiff = document.getElementById('introCodexDiff');
-const introKeys = document.getElementById('introKeys');
 const introOutput = document.getElementById('introOutput');
 const introRun = document.getElementById('runPortfolio');
 const introRunLabel = document.getElementById('introRunLabel');
@@ -117,6 +117,8 @@ const pageView = document.getElementById('pageView');
 const themeToggle = document.getElementById('themeToggle');
 const themeIcon = document.getElementById('themeIcon');
 const introTimers = new Set();
+let introSceneAttempt = 0;
+let stopIntroScene;
 let progressFrame = 0;
 let revealObserver;
 
@@ -126,6 +128,7 @@ const schedule = (callback, delay) => {
     callback();
   }, delay);
   introTimers.add(timer);
+  return timer;
 };
 
 function getSavedTheme() {
@@ -187,20 +190,6 @@ const introClosingLines = [
   'export { projects, currentRole, education, location };'
 ];
 
-function fillIntroKeyboard() {
-  for (const letters of ['1234567890', 'QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM', ['Ctrl', 'Alt', '', 'Alt', 'Ctrl']]) {
-    const row = document.createElement('div');
-    row.className = 'intro-key-row';
-    for (const letter of letters) {
-      const key = document.createElement('span');
-      key.textContent = letter;
-      if (!letter) key.className = 'intro-spacebar';
-      row.append(key);
-    }
-    introKeys.append(row);
-  }
-}
-
 function clearIntroTimers() {
   for (const timer of introTimers) window.clearTimeout(timer);
   introTimers.clear();
@@ -220,6 +209,13 @@ function setIntroStage(stage) {
   introEditor.inert = !editorVisible;
   introEditor.setAttribute('aria-hidden', String(!editorVisible));
   introLaptop.setAttribute('aria-hidden', String(stage !== 'laptop'));
+}
+
+function clearIntroScene() {
+  introSceneAttempt += 1;
+  stopIntroScene?.();
+  stopIntroScene = undefined;
+  cinematic.classList.remove('is-loading-3d', 'has-3d');
 }
 
 function paintIntroLine(line, text) {
@@ -335,6 +331,7 @@ function typeIntroCode(roleRows) {
 
 function finishIntro(focusContent = false) {
   clearIntroTimers();
+  clearIntroScene();
   introCodexProgress.hidden = true;
   const wasOpen = !cinematic.inert;
   introEditor.inert = true;
@@ -357,10 +354,43 @@ function finishIntro(focusContent = false) {
   if (focusContent) portfolioContent.focus({ preventScroll: true });
 }
 
+function playIntroScene(openEditor) {
+  if (!/^https?:$/.test(location.protocol) || navigator.connection?.saveData) {
+    openEditor();
+    return;
+  }
+  const attempt = ++introSceneAttempt;
+  cinematic.classList.add('is-loading-3d');
+  const fallback = () => {
+    if (attempt !== introSceneAttempt || cinematic.inert || cinematic.dataset.stage !== 'laptop') return;
+    clearIntroScene();
+    openEditor();
+  };
+  const timeout = schedule(fallback, 5000);
+  const prepared = window.preparePortfolioIntro;
+  delete window.preparePortfolioIntro;
+  const loadScene = () => import('./intro-scene.mjs?v=pov9').then(({ prepareIntroScene }) => prepareIntroScene());
+  (prepared ? prepared.then((scene) => scene || loadScene()) : loadScene()).then((createScene) => {
+    if (attempt !== introSceneAttempt) return;
+    stopIntroScene = createScene(introSceneHost, {
+      getTime: () => document.getElementById('localClock').textContent,
+      onComplete: () => {
+        openEditor();
+        schedule(clearIntroScene, 255);
+      },
+      onError: fallback
+    });
+    window.clearTimeout(timeout);
+    introTimers.delete(timeout);
+    cinematic.classList.remove('is-loading-3d');
+    cinematic.classList.add('has-3d');
+  }).catch(fallback);
+}
+
 function runIntro(focusSkip = false) {
   if (motionPreference.matches) return;
   clearIntroTimers();
-  if (!introKeys.childElementCount) fillIntroKeyboard();
+  clearIntroScene();
   document.body.classList.remove('skip-intro-transition');
   cinematic.classList.remove('is-finished');
   portfolioApp.classList.remove('is-visible');
@@ -369,8 +399,6 @@ function runIntro(focusSkip = false) {
   cinematic.inert = false;
   portfolioApp.inert = true;
 
-  const dots = document.getElementById('passwordDots');
-  dots.textContent = '';
   introRun.disabled = false;
   introRunLabel.textContent = 'Run portfolio';
   introFileStatus.textContent = 'Preparing request';
@@ -387,20 +415,10 @@ function runIntro(focusSkip = false) {
   setIntroStage('laptop');
   if (focusSkip) document.getElementById('skipIntro').focus({ preventScroll: true });
 
-  const keys = introKeys.querySelectorAll('.intro-key-row span');
-  keys.forEach((key) => key.classList.remove('is-pressed'));
-  [16, 21, 34, 19, 29, 24].forEach((index, count) => {
-    schedule(() => {
-      dots.textContent = '\u2022'.repeat(count + 1);
-      keys[index]?.classList.add('is-pressed');
-      schedule(() => keys[index]?.classList.remove('is-pressed'), 125);
-    }, 670 + count * 205);
-  });
-  schedule(() => setIntroStage('unlock'), 1980);
-  schedule(() => {
+  playIntroScene(() => {
     setIntroStage('editor');
     typeIntroPrompt(roleRows);
-  }, 2400);
+  });
 }
 
 function deployIntro() {
@@ -1014,8 +1032,6 @@ function updateClock() {
     hour12: true
   }).format(now).toLowerCase();
   document.getElementById('localClock').textContent = time;
-  document.getElementById('loginClock').textContent = time;
-  document.getElementById('loginClock').dateTime = now.toISOString();
 }
 
 const requestedView = location.hash.slice(1);
