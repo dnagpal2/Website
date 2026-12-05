@@ -58,15 +58,22 @@ export function dressStudio({ scene, save, surface, box, bevel, mesh, rod, wood,
     ctx.fillStyle='#91baff';ctx.font='bold 28px sans-serif';ctx.fillText('JobLoop',18,34);
     ctx.font='17px monospace';ctx.fillStyle='#c4d4e3';ctx.fillText('workspace / pipeline.py',163,32);
     const code = [
-      ['# JobLoop application tracker','#8ca6ad'],
+      ['from jobloop import Stage, Task','#c5a7ff'],
+      ['','#dbe8f1'],
       ['def next_step(application):','#c5a7ff'],
       ['    stage = application.stage','#dbe8f1'],
-      ['    if stage == "interview":','#a5d9be'],
-      ['        return prep(application)','#b7d1ee'],
-      ['    return follow_up(application)','#b7d1ee']
+      ['    if stage is Stage.INTERVIEW:','#a5d9be'],
+      ['        return Task.PREP_INTERVIEW','#ffd78d'],
+      ['    if stage is Stage.APPLIED:','#a5d9be'],
+      ['        return Task.FOLLOW_UP','#ffd78d'],
+      ['    return Task.TAILOR_RESUME','#b7d1ee']
     ];
     ctx.font='17px monospace';
-    code.forEach(([line,color],i)=>{ctx.fillStyle=color;ctx.fillText(line,18,84+i*30);});
+    ctx.fillStyle='#22334a';ctx.fillRect(0,154,404,22);
+    code.forEach(([line,color],i)=>{
+      ctx.fillStyle='#829ab4';ctx.fillText(String(i+1).padStart(2,'0'),9,83+i*20);
+      ctx.fillStyle=color;ctx.fillText(line,38,83+i*20);
+    });
     ctx.fillStyle='#edf3fa';ctx.fillRect(411,61,344,244);
     ctx.fillStyle='#244983';ctx.font='bold 24px sans-serif';ctx.fillText('Application board',423,95);
     for(const [j,label] of ['Saved','Applied','Interview'].entries()){

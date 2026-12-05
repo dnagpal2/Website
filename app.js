@@ -96,19 +96,8 @@ const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
 const cinematic = document.getElementById('cinematic');
 const introLaptop = document.getElementById('introLaptop');
 const introSceneHost = document.getElementById('introScene');
-const introEditor = document.getElementById('introEditor');
-const introSource = document.getElementById('introSource');
-const introCode = document.getElementById('introCode');
-const introFileStatus = document.getElementById('introFileStatus');
-const introCodexRequest = document.getElementById('introCodexRequest');
-const introCodexPrompt = document.getElementById('introCodexPrompt');
-const introPromptText = introCodexPrompt.textContent.trim();
-const introCodexProgress = document.getElementById('introCodexProgress');
-const introCodexResult = document.getElementById('introCodexResult');
-const introCodexDiff = document.getElementById('introCodexDiff');
-const introOutput = document.getElementById('introOutput');
-const introRun = document.getElementById('runPortfolio');
-const introRunLabel = document.getElementById('introRunLabel');
+const introDesktop = document.getElementById('introDesktop');
+const openPortfolio = document.getElementById('openPortfolio');
 const portfolioApp = document.getElementById('portfolioApp');
 const portfolioContent = document.getElementById('portfolioContent');
 const browserTabs = document.getElementById('browserTabs');
@@ -159,36 +148,6 @@ function applyTheme(theme, persist = false) {
   }
 }
 
-const introProjectLines = [
-  '// src/portfolio.ts',
-  'const projects = [',
-  '  {',
-  '    name: "JobLoop",',
-  '    role: "Founder & engineer",',
-  '    url: "https://www.jobloop.ca/",',
-  '    launched: "January 2026",',
-  '  },',
-  '] as const;',
-  ''
-];
-const introRoleLines = [
-  'const currentRole = {',
-  '  company: ' + JSON.stringify(shopify.company) + ',',
-  '  role: ' + JSON.stringify(shopify.role) + ',',
-  '  dates: ' + JSON.stringify(shopify.period) + ',',
-  '};',
-];
-const introClosingLines = [
-  '',
-  'const education = {',
-  '  university: "University of Waterloo",',
-  '  degree: "MEng",',
-  '  field: "Electrical and Computer Engineering",',
-  '};',
-  '',
-  'const location = "Toronto, Canada";',
-  'export { projects, currentRole, education, location };'
-];
 
 function clearIntroTimers() {
   for (const timer of introTimers) window.clearTimeout(timer);
@@ -205,9 +164,9 @@ function introWasSeen() {
 
 function setIntroStage(stage) {
   cinematic.dataset.stage = stage;
-  const editorVisible = stage === 'editor' || stage === 'deploying';
-  introEditor.inert = !editorVisible;
-  introEditor.setAttribute('aria-hidden', String(!editorVisible));
+  const desktopVisible = stage === 'desktop' || stage === 'opening';
+  introDesktop.inert = !desktopVisible;
+  introDesktop.setAttribute('aria-hidden', String(!desktopVisible));
   introLaptop.setAttribute('aria-hidden', String(stage !== 'laptop'));
 }
 
@@ -218,124 +177,13 @@ function clearIntroScene() {
   cinematic.classList.remove('is-loading-3d', 'has-3d');
 }
 
-function paintIntroLine(line, text) {
-  if (text.startsWith('//')) {
-    line.textContent = text;
-    line.classList.add('intro-comment');
-    return;
-  }
-  const tokens = text.split(/("(?:[^"\\]|\\.)*(?:"|$)|\b(?:const|as|export)\b|\b\w+(?=:))/g);
-  line.replaceChildren();
-  for (let index = 0; index < tokens.length; index += 1) {
-    const token = tokens[index];
-    if (index % 2 === 0) {
-      line.append(token);
-    } else {
-      const span = document.createElement('span');
-      span.className = token.startsWith('"') ? 'intro-string'
-        : /^(const|as|export)$/.test(token) ? 'intro-keyword' : 'intro-property';
-      span.textContent = token;
-      line.append(span);
-    }
-  }
-}
-
-function appendIntroLine(text) {
-  const line = document.createElement('li');
-  const code = document.createElement('code');
-  line.append(code);
-  introCode.append(line);
-  paintIntroLine(code, text);
-  return code;
-}
-
-function fillIntroCode(animateRole = false) {
-  introCode.replaceChildren();
-  introProjectLines.forEach(appendIntroLine);
-  const roleRows = introRoleLines.map((line) => appendIntroLine(animateRole ? '' : line));
-  introClosingLines.forEach(appendIntroLine);
-  return roleRows;
-}
-
-function showIntroCodexDiff() {
-  introCodexPrompt.textContent = introPromptText;
-  introCodexRequest.dataset.compose = 'sent';
-  introCodexProgress.hidden = true;
-  if (!introCodexResult.hidden) return;
-  introCodexDiff.replaceChildren();
-  for (const text of introRoleLines.slice(1, -1)) {
-    const row = document.createElement('li');
-    const marker = document.createElement('span');
-    const code = document.createElement('code');
-    marker.textContent = '+';
-    marker.setAttribute('aria-hidden', 'true');
-    paintIntroLine(code, text.trimStart());
-    row.append(marker, code);
-    introCodexDiff.append(row);
-  }
-  introCodexResult.hidden = false;
-}
-
-function typeIntroPrompt(roleRows) {
-  let count = 0;
-  function step() {
-    count += 4;
-    introCodexPrompt.textContent = introPromptText.slice(0, count);
-    if (count < introPromptText.length) {
-      schedule(step, 34);
-      return;
-    }
-    schedule(() => {
-      introCodexRequest.dataset.compose = 'sending';
-      schedule(() => {
-        introCodexRequest.dataset.compose = 'sent';
-        introCodexProgress.hidden = false;
-        introFileStatus.textContent = 'Updating portfolio.ts';
-        typeIntroCode(roleRows);
-      }, 300);
-    }, 220);
-  }
-  schedule(step, 270);
-}
-
-function typeIntroCode(roleRows) {
-  let row = 0;
-  let column = 0;
-  let line = roleRows[0];
-  const showCursor = () => {
-    line.classList.add('is-typing');
-    line.parentElement.scrollIntoView({ block: 'nearest', behavior: 'instant' });
-  };
-  function step() {
-    const text = introRoleLines[row];
-    column += 3;
-    paintIntroLine(line, text.slice(0, column));
-    if (column >= text.length) {
-      line.classList.remove('is-typing');
-      row += 1;
-      column = 0;
-      if (row >= introRoleLines.length) {
-        showIntroCodexDiff();
-        introFileStatus.textContent = 'Ready to build';
-        schedule(deployIntro, 1350);
-        return;
-      }
-      line = roleRows[row];
-      showCursor();
-    }
-    schedule(step, column ? 39 : 140);
-  }
-  showCursor();
-  schedule(step, 360);
-}
 
 function finishIntro(focusContent = false) {
   clearIntroTimers();
   clearIntroScene();
-  introCodexProgress.hidden = true;
   const wasOpen = !cinematic.inert;
-  introEditor.inert = true;
-  introEditor.setAttribute('aria-hidden', 'true');
+  introDesktop.inert = true;
+  introDesktop.setAttribute('aria-hidden', 'true');
   introLaptop.setAttribute('aria-hidden', 'true');
   cinematic.classList.add('is-finished');
   portfolioApp.classList.add('is-visible');
@@ -369,7 +217,7 @@ function playIntroScene(openEditor) {
   const timeout = schedule(fallback, 5000);
   const prepared = window.preparePortfolioIntro;
   delete window.preparePortfolioIntro;
-  const loadScene = () => import('./intro-scene.mjs?v=pov9').then(({ prepareIntroScene }) => prepareIntroScene());
+  const loadScene = () => import('./intro-scene.mjs?v=desktop3').then(({ prepareIntroScene }) => prepareIntroScene());
   (prepared ? prepared.then((scene) => scene || loadScene()) : loadScene()).then((createScene) => {
     if (attempt !== introSceneAttempt) return;
     stopIntroScene = createScene(introSceneHost, {
@@ -399,76 +247,22 @@ function runIntro(focusSkip = false) {
   cinematic.inert = false;
   portfolioApp.inert = true;
 
-  introRun.disabled = false;
-  introRunLabel.textContent = 'Run portfolio';
-  introFileStatus.textContent = 'Preparing request';
-  introCodexRequest.dataset.compose = 'draft';
-  introCodexPrompt.textContent = '';
-  introCodexProgress.hidden = true;
-  introCodexResult.hidden = true;
-  introOutput.replaceChildren();
-  const terminalPrompt = document.createElement('p');
-  terminalPrompt.textContent = '$';
-  introOutput.append(terminalPrompt);
-  const roleRows = fillIntroCode(true);
-  introSource.scrollTop = 0;
   setIntroStage('laptop');
   if (focusSkip) document.getElementById('skipIntro').focus({ preventScroll: true });
 
   playIntroScene(() => {
-    setIntroStage('editor');
-    typeIntroPrompt(roleRows);
+    setIntroStage('desktop');
   });
 }
 
-function deployIntro() {
-  if (cinematic.dataset.stage !== 'editor') return;
+function launchPortfolio() {
+  if (cinematic.dataset.stage !== 'desktop') return;
   clearIntroTimers();
-  fillIntroCode();
-  showIntroCodexDiff();
-  setIntroStage('deploying');
-  introRun.disabled = true;
-  introRunLabel.textContent = 'Building...';
-  introFileStatus.textContent = 'Building';
-  introOutput.firstElementChild.textContent = '$ npm run build';
-  if (document.activeElement === introRun) document.getElementById('skipIntro').focus({ preventScroll: true });
-
-  const messages = ['Committed to main', 'Build succeeded', 'Deployment complete'];
-  messages.forEach((message, index) => {
-    schedule(() => {
-      const entry = document.createElement('p');
-      entry.className = 'intro-output-step';
-      entry.textContent = message;
-      introOutput.append(entry);
-      introOutput.scrollTop = introOutput.scrollHeight;
-    }, index * 650);
-  });
-  schedule(() => {
-    const entry = document.createElement('p');
-    const status = document.createElement('span');
-    const link = document.createElement('a');
-    entry.className = 'intro-output-link';
-    status.textContent = 'Deployed: ';
-    link.href = 'https://dnagpal2.github.io/Website/';
-    link.textContent = link.href;
-    link.addEventListener('click', (event) => {
-      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
-      finishIntro(true);
-    });
-    entry.append(status, link);
-    introOutput.append(entry);
-    introOutput.scrollTop = introOutput.scrollHeight;
-    introFileStatus.textContent = 'Build complete';
-
-    schedule(() => {
-      status.textContent = 'Opening: ';
-      link.classList.add('is-opening');
-      introOutput.scrollTop = introOutput.scrollHeight;
-      introFileStatus.textContent = 'Opening portfolio';
-      schedule(() => finishIntro(true), 340);
-    }, 780);
-  }, 1690);
+  const icon = openPortfolio.firstElementChild.getBoundingClientRect();
+  introDesktop.style.setProperty('--launch-x', `${icon.left + icon.width / 2}px`);
+  introDesktop.style.setProperty('--launch-y', `${icon.top + icon.height / 2}px`);
+  setIntroStage('opening');
+  schedule(() => finishIntro(true), 420);
 }
 
 function aboutView() {
@@ -1005,7 +799,7 @@ document.getElementById('browserForward').addEventListener('click', () => {
 document.getElementById('browserReload').addEventListener('click', () => renderView(state.current));
 document.getElementById('skipIntro').addEventListener('click', () => finishIntro(true));
 document.getElementById('replayIntro').addEventListener('click', () => runIntro(true));
-introRun.addEventListener('click', deployIntro);
+openPortfolio.addEventListener('click', launchPortfolio);
 motionPreference.addEventListener?.('change', (event) => {
   if (event.matches && !cinematic.inert) finishIntro(true);
 });

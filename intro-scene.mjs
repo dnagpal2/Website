@@ -1,6 +1,6 @@
 import * as THREE from './vendor/three/three.module.min.js';
 import { createIntroAvatar, loadIntroAvatar } from './intro-avatar.mjs?v=pov8';
-import { dressStudio } from './intro-studio.mjs?v=pov7';
+import { dressStudio } from './intro-studio.mjs?v=desktop1';
 
 const { Vector3, MathUtils } = THREE;
 const lerp = MathUtils.lerp;
@@ -329,32 +329,22 @@ function createIntroScene(host, { onComplete, onError, getTime }, avatarData, ar
     display.fillStyle = entering ? '#1c253a' : '#17283e';
     display.fillRect(0, 0, 960, 540);
     if (entering) {
-      display.fillStyle = '#202b43';
-      display.fillRect(0, 0, 960, 50);
-      display.fillStyle = '#192238';
-      display.fillRect(0, 51, 168, 489);
-      display.fillRect(715, 51, 245, 335);
-      display.fillRect(169, 387, 791, 153);
-      display.fillStyle = '#34415d';
-      display.fillRect(0, 50, 960, 2);
-      display.fillRect(168, 50, 2, 490);
-      display.fillRect(714, 50, 2, 337);
-      display.fillRect(169, 386, 791, 2);
-      display.textAlign = 'left';
-      display.font = '17px monospace';
-      display.fillStyle = '#abbdd9';
-      display.fillText('Portfolio', 16, 33);
-      display.fillText('EXPLORER', 12, 84);
-      display.fillText('src/', 18, 127);
-      display.fillText('portfolio.ts', 24, 155);
-      display.fillText('Codex', 730, 83);
-      display.fillText('TERMINAL', 184, 417);
-      display.fillStyle = '#bcd4ff';
-      display.fillText('// src/portfolio.ts', 184, 95);
-      display.fillText('const projects = [', 184, 133);
-      display.fillStyle = '#bbdc97';
-      display.fillText('  { name: "JobLoop" }', 184, 167);
-      display.fillText('];', 184, 201);
+      display.fillStyle = '#203b34';
+      display.fillRect(0, 0, 960, 540);
+      display.textAlign = 'center';
+      for (const [i, label] of ['Portfolio', 'JobLoop'].entries()) {
+        const x = 425 + i * 110;
+        display.fillStyle = i === 0 ? '#f2cb74' : '#172b28';
+        display.beginPath();
+        display.roundRect(x - 28, 230, 56, 56, 12);
+        display.fill();
+        display.fillStyle = i === 0 ? '#182a2b' : '#8ab8ff';
+        display.font = 'bold 24px system-ui';
+        display.fillText(i === 0 ? 'DN' : 'JL', x, 265);
+        display.fillStyle = '#f4f7f3';
+        display.font = '600 14px system-ui';
+        display.fillText(label, x, 309);
+      }
     } else {
       display.save();
       display.beginPath();

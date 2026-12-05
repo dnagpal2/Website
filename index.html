@@ -23,7 +23,7 @@
       try {
         if (sessionStorage.getItem('portfolio-ide-intro-seen') === '1') return;
       } catch {}
-      window.preparePortfolioIntro = import('./intro-scene.mjs?v=pov9')
+      window.preparePortfolioIntro = import('./intro-scene.mjs?v=desktop3')
         .then(({ prepareIntroScene }) => prepareIntroScene())
         .catch(() => null);
     })();
@@ -40,7 +40,7 @@
   <link rel="stylesheet" href="dark-mode.css?v=20261202z">
   <link rel="stylesheet" href="mobile.css?v=20261202v">
   <link rel="stylesheet" href="portfolio-redesign.css?v=20261203l">
-  <link rel="stylesheet" href="intro.css?v=pov3">
+  <link rel="stylesheet" href="intro.css?v=desktop5">
 </head>
 <body>
   <svg class="logo-filters" width="0" height="0" aria-hidden="true">
@@ -65,69 +65,42 @@
 
   <section class="cinematic ide-intro is-finished" id="cinematic" inert aria-hidden="true" aria-label="Portfolio intro">
     <button class="cinematic-skip" id="skipIntro" type="button">
-      Skip intro <i class="fa-solid fa-forward" aria-hidden="true"></i>
+      Skip to portfolio <i class="fa-solid fa-forward" aria-hidden="true"></i>
     </button>
 
     <picture class="intro-doorway" id="introLaptop" aria-hidden="true">
-      <source media="(max-aspect-ratio: 1/1)" sizes="max(100vw, 46.21vh)" srcset="images/intro-doorway-phone.webp?v=7 390w, images/intro-doorway-phone-hd.webp?v=7 1170w">
-      <img src="images/intro-doorway.webp?v=7" sizes="max(100vw, 177.78vh)" srcset="images/intro-doorway.webp?v=7 1280w, images/intro-doorway-hd.webp?v=7 2560w" alt="" fetchpriority="high" width="1280" height="720">
+      <source media="(max-aspect-ratio: 1/1)" sizes="max(100vw, 46.21vh)" srcset="images/intro-doorway-phone.webp?v=8 390w, images/intro-doorway-phone-hd.webp?v=8 1170w">
+      <img src="images/intro-doorway.webp?v=8" sizes="max(100vw, 177.78vh)" srcset="images/intro-doorway.webp?v=8 1280w, images/intro-doorway-hd.webp?v=8 2560w" alt="" fetchpriority="high" width="1280" height="720">
     </picture>
 
     <div class="intro-scene" id="introScene" aria-hidden="true"></div>
 
-    <div class="intro-editor" id="introEditor" inert aria-hidden="true">
-      <header class="intro-editor-bar">
-        <span class="intro-workspace"><i class="fa-solid fa-code" aria-hidden="true"></i> Portfolio</span>
-        <button class="intro-run" id="runPortfolio" type="button">
-          <i class="fa-solid fa-play" aria-hidden="true"></i><span id="introRunLabel">Run portfolio</span>
+    <div class="intro-desktop" id="introDesktop" inert aria-hidden="true" aria-label="Desktop">
+      <div class="intro-shortcuts">
+        <button class="intro-shortcut" id="openPortfolio" type="button">
+          <span class="intro-app-icon intro-dn" aria-hidden="true">DN<span></span></span><span>Portfolio</span>
         </button>
-      </header>
-      <aside class="intro-explorer" aria-label="Project files">
-        <span>Explorer</span>
-        <strong>Portfolio</strong>
-        <div class="intro-folder">
-          <span class="intro-folder-label"><i class="fa-regular fa-folder-open" aria-hidden="true"></i> src</span>
-          <span class="intro-file is-current" aria-current="true"><i aria-hidden="true">TS</i> portfolio.ts</span>
-          <span class="intro-file"><i aria-hidden="true">TS</i> sections.ts</span>
-          <span class="intro-file"><i aria-hidden="true">#</i> theme.css</span>
-        </div>
-        <div class="intro-folder">
-          <span class="intro-folder-label"><i class="fa-regular fa-folder-open" aria-hidden="true"></i> public</span>
-          <span class="intro-file"><i aria-hidden="true">&lt;&gt;</i> index.html</span>
-        </div>
-        <span class="intro-file"><i aria-hidden="true">{ }</i> package.json</span>
-        <span class="intro-file"><i aria-hidden="true">M</i> README.md</span>
-      </aside>
-      <div class="intro-file-tab">
-        <span class="intro-active-file"><i aria-hidden="true">TS</i><span>portfolio.ts</span></span>
-        <span class="intro-file-status" id="introFileStatus"></span>
+        <a class="intro-shortcut" href="https://www.jobloop.ca/" target="_blank" rel="noopener noreferrer">
+          <span class="intro-app-icon"><img src="images/jobloop-logo.webp" width="40" height="40" alt=""></span><span>JobLoop</span>
+        </a>
       </div>
-      <div class="intro-source" id="introSource" tabindex="0" role="region" aria-label="Project source code">
-        <ol id="introCode"></ol>
+      <div class="intro-dock" aria-hidden="true">
+        <span title="Chrome" style="--dock-color:#79d78b"><i class="fa-brands fa-chrome"></i></span>
+        <span title="Settings" style="--dock-color:#a9c7e5"><i class="fa-solid fa-gear"></i></span>
+        <span title="Files" style="--dock-color:#ffd168"><i class="fa-solid fa-folder"></i></span>
+        <span title="VS Code" style="--dock-color:#62bdff"><i class="devicon-vscode-plain"></i></span>
+        <span title="Codex"><img src="images/codex.svg" width="20" height="20" alt=""></span>
+        <span title="Postman" style="--dock-color:#ff926b"><i class="devicon-postman-plain"></i></span>
+        <span title="PostgreSQL" style="--dock-color:#8ac8fa"><i class="devicon-postgresql-plain"></i></span>
+        <span title="DBeaver" style="--dock-color:#eec49b"><i class="devicon-dbeaver-plain"></i></span>
+        <span title="MongoDB" style="--dock-color:#81df9b"><i class="devicon-mongodb-plain"></i></span>
+        <span title="Docker" style="--dock-color:#5cbcff"><i class="devicon-docker-plain"></i></span>
+        <span title="Notes" style="--dock-color:#ffe36d"><i class="fa-solid fa-note-sticky"></i></span>
+        <span title="Teams" style="--dock-color:#b9a6ff"><i class="fa-solid fa-people-group"></i></span>
+        <span title="Spotify" style="--dock-color:#62e89b"><i class="fa-brands fa-spotify"></i></span>
+        <span title="Google" style="--dock-color:#8bb4ff"><i class="devicon-google-plain"></i></span>
       </div>
-      <aside class="intro-codex" aria-labelledby="introCodexTitle">
-        <header>
-          <img src="images/codex.svg" width="22" height="22" alt="">
-          <h2 id="introCodexTitle">Codex</h2>
-        </header>
-        <div class="intro-codex-body">
-          <div class="intro-codex-request" id="introCodexRequest">
-            <p class="intro-codex-prompt" id="introCodexPrompt">Add my Shopify role starting January 2027. Keep JobLoop above it.</p>
-            <kbd class="intro-codex-enter" aria-hidden="true">Enter <span>&#8629;</span></kbd>
-          </div>
-          <p class="intro-codex-progress" id="introCodexProgress" role="status" hidden>
-            Implementing<span class="intro-codex-wave" aria-hidden="true"><span>.</span><span>.</span><span>.</span></span>
-          </p>
-          <div class="intro-codex-result" id="introCodexResult" hidden>
-            <p class="intro-codex-status"><i class="fa-solid fa-check" aria-hidden="true"></i> <span>portfolio.ts updated</span></p>
-            <ul class="intro-codex-diff" id="introCodexDiff" role="list" aria-label="Added lines"></ul>
-          </div>
-        </div>
-      </aside>
-      <section class="intro-terminal" aria-label="Simulated deployment">
-        <header>Terminal <span>Preview</span></header>
-        <div class="intro-output" id="introOutput" role="log"></div>
-      </section>
+      <div class="intro-app-reveal" aria-hidden="true"></div>
     </div>
   </section>
 
@@ -177,6 +150,6 @@
   <noscript>
     <div class="noscript">This portfolio needs JavaScript to run its browser-style navigation.</div>
   </noscript>
-  <script src="app.js?v=pov9"></script>
+  <script src="app.js?v=desktop4"></script>
 </body>
 </html>
